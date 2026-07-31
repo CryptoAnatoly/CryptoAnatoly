@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   // 'MINE_OPERATOR' | 'SME'
+  users     User[]
+  suppliers SupplierProfile[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      String
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model SupplierProfile {
+  id                 String       @id @default(cuid())
+  tenantId           String
+  tenant             Tenant       @relation(fields: [tenantId], references: [id])
+  companyName        String
+  registrationNumber String?      // PACRA reg no
+  tpin               String?      // ZRA TPIN
+  shareHolders       Shareholder[]
+  taxClearance       TaxClearance?
+  createdAt          DateTime     @default(now())
+}
+
+model Shareholder {
+  id                 String  @id @default(cuid())
+  supplierId         String
+  name               String
+  percentOwnership   Float
+  isZambianCitizen   Boolean
+  supplier           SupplierProfile @relation(fields: [supplierId], references: [id])
+}
+
+model TaxClearance {
+  id             String   @id @default(cuid())
+  supplierId     String   @unique
+  expiryDate     DateTime
+  active         Boolean
+  supplier       SupplierProfile @relation(fields: [supplierId], references: [id])
+}
+
+model TenderBid {
+  id           String   @id @default(cuid())
+  tenderId     String
+  supplierId   String
+  bidPrice     Float
+  createdAt    DateTime @default(now())
+}
+
+model ComplianceAuditLog {
+  id          String   @id @default(cuid())
+  supplierId  String
+  message     String
+  severity    String
+  createdAt   DateTime @default(now())
+}

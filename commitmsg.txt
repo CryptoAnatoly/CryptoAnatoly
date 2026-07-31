@@ -1,0 +1,5 @@
+﻿feat(mineshield): add Phase 1 core logic, Prisma schema, tests, and Phase 2 mock statutory APIs
+
+Includes: classification, preference, anti-fronting logic; Prisma schema + local seed; Vitest unit tests; mock PACRA/ZRA API routes; verification service and simple cache.
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
